@@ -1,1 +1,4 @@
 data/*
+*.html
+*.geojson
+__pycache__/

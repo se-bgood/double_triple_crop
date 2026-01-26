@@ -31,6 +31,7 @@ vietnam_gdf = loader.get_boundary()
 vietnam_ee = geemap.gdf_to_ee(vietnam_gdf)
 roi = vietnam_ee.geometry()
 
+# define file paths
 DEFINED_PROJECT_ID = 'optimistic-keel-464104-j1'
 DEFINED_FOLDER_PATH = f'projects/{DEFINED_PROJECT_ID}/assets/vietnam_rice'
 label_col = ee.ImageCollection(DEFINED_FOLDER_PATH)
