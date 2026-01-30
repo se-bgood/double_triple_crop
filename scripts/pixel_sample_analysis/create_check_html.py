@@ -6,11 +6,12 @@ from pathlib import Path
 
 # 1. 프로젝트 루트 설정
 current_file = Path(__file__).resolve()
-project_root = current_file.parents[3]
+project_root = current_file.parents[4]
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from utils.dk_gee_initialize import initialize_gee
+initialize_gee()
 
 from geemap import foliumap
 from branca.element import Template, MacroElement
@@ -115,7 +116,7 @@ def check_html_all_layers():
 
     PROJECT_ID = "optimistic-keel-464104-j1"
     ASSET_ID = f"projects/{PROJECT_ID}/assets/Vietnam_Rice_Feature_Stack_Full_v1"
-    output_html = "/home/user/workspace/satellite-analysis/worktrees/double_triple_crop/results/html/vietnam_satellite_check_2020.html"
+    output_html = "/home/user/workspace/satellite-analysis/worktrees/double_triple_crop/results/html/vietnam_satellite_check_2020_final_v3.html"
     os.makedirs(os.path.dirname(output_html), exist_ok=True)
 
     try:
@@ -126,13 +127,16 @@ def check_html_all_layers():
         Map = foliumap.Map()
         Map.centerObject(saved_stack, 6)
 
+        # add google satellite basemap
+        Map.add_basemap('HYBRID')
+
         # 팔레트
         ndvi_palette = ["#FFFFFF", "#F4D03F", "#27AE60", "#186A3B"]
         vh_palette = ["#000000", "#444444", "#888888", "#FFFFFF"]
 
         # Rice intensity legend items
         legend_items = [
-            ("0: Non-Rice", "#FFFFFF"),
+            ("0: Non-Rice", "#FFFFFF"), # white for Non-Rice
             ("1: Single",   "#E67E22"),
             ("2: Double",   "#2ECC71"),
             ("3: Triple",   "#8E44AD"),

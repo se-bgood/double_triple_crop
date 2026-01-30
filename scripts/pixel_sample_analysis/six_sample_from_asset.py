@@ -4,7 +4,7 @@ import time
 
 # 프로젝트 루트 설정
 current_file = Path(__file__).resolve()
-project_root = current_file.parents[3] 
+project_root = current_file.parents[4] 
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
@@ -16,6 +16,8 @@ from utils.dk_gee_initialize import initialize_gee
 # 설정
 PROJECT_ID = 'optimistic-keel-464104-j1'
 ASSET_ID = f'projects/{PROJECT_ID}/assets/Vietnam_Rice_Feature_Stack_Full_v1'
+DRIVE_FOLDER = 'GEE_Vietnam_Rice_Pixel_Samples'
+
 
 def sample_from_asset_simple():
     initialize_gee()
@@ -23,6 +25,8 @@ def sample_from_asset_simple():
     # 1. Asset 로드
     print(f" Asset 로딩 중: {ASSET_ID}")
     combined_image = ee.Image(ASSET_ID)
+    combined_image = ee.Image(ASSET_ID).cast({'label': 'int32'})
+    sat_mask = combined_image.select('NDVI_0').mask()
     
     # 2. ROI 설정: 별도의 로더 없이 Asset 이미지의 경계를 그대로 사용
     roi = combined_image.geometry()
@@ -30,7 +34,7 @@ def sample_from_asset_simple():
     # 3. 클래스별 픽셀 수(비율) 계산
     # scale=1000(1km)으로 설정하여 전역 연산 부하를 최소화
     print("📊 클래스 비율 분석 중 (Asset 자체 경계 사용)...")
-    stats = combined_image.select('label').reduceRegion(
+    stats = combined_image.select('label').updateMask(sat_mask).reduceRegion(
         reducer=ee.Reducer.frequencyHistogram(),
         geometry=roi,
         scale=10, 
@@ -59,7 +63,7 @@ def sample_from_asset_simple():
     print(f"\n🚀 {NUM_BATCHES}개 배치 작업 제출 시작...")
     for i in range(NUM_BATCHES):
         batch_id = i + 1
-        samples = combined_image.stratifiedSample(
+        samples = combined_image.updateMask(sat_mask).stratifiedSample(
             numPoints=0,
             classBand='label',
             region=roi,
@@ -76,6 +80,7 @@ def sample_from_asset_simple():
             collection=samples,
             description=task_name,
             fileNamePrefix=task_name,
+            folder=DRIVE_FOLDER,
             fileFormat='CSV'
         )
         task.start()

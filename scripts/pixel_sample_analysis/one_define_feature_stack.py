@@ -23,7 +23,7 @@ def get_my_feature_stack(roi):
     1.1 단계의 72개 밴드 생성 로직 완결본
     NDVI, MNDWI, VH 지표의 24개월 시계열 스택을 생성합니다.
     """
-    # 1. ESA WorldCover 10m 마스크 설정 (농경지 및 습지)
+    # 1. ESA WorldCover 10m 마스크 설정 (농경지 및 습지): v200, 2021 version
     worldcover = ee.ImageCollection("ESA/WorldCover/v200").first().clip(roi)
     mask = worldcover.eq(40).Or(worldcover.eq(90))
 
